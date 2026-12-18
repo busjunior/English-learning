@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>快樂英文小樂園</title>
+  <style>
+    :root {
+      --bg: #fff9f2;
+      --card: #ffffff;
+      --ink: #2b2d42;
+      --muted: #6c757d;
+      --primary: #ff7b9c;
+      --secondary: #5bc0eb;
+      --accent: #ffd166;
+      --ok: #2ec4b6;
+      --bad: #ef476f;
+      --radius: 20px;
+      --nav-h: 72px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 249, 242, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #f0e4d7;
+      padding: 12px 16px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    h1 { margin: 0; font-size: clamp(1.15rem, 3.8vw, 1.5rem); }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 1120px;
+      margin: 10px auto 0;
+    }
+    input, select, button {
+      min-height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid #e5d8c8;
+      font-size: 0.95rem;
+      padding: 0 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input { flex: 1 1 180px; }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    main { max-width: 1120px; margin: 14px auto 0; padding: 0 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 680px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+    @media (min-width: 980px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(43, 45, 66, 0.06);
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:active { transform: scale(0.97); }
+    .card.learned { border-color: var(--ok); }
+    .visual {
+      width: 100%;
+      height: 128px;
+      border-radius: 16px;
+      background: #fff4e6;
+      display: grid;
+      place-items: center;
+      font-size: clamp(3.4rem, 11vw, 4.8rem);
+      margin-bottom: 10px;
+    }
+    .word { font-size: 1.25rem; font-weight: 800; }
+    .phonics { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin: 6px 0; }
+    .syl {
+      font-size: 0.85rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e8f7fd;
+      color: #16697a;
+      font-weight: 700;
+    }
+    .syl:nth-child(2n) { background: #ffe8ef; color: #a4133c; }
+    .zh { color: var(--muted); font-size: 0.95rem; margin-bottom: 8px; }
+    .card-actions { display: flex; gap: 6px; width: 100%; }
+    .card-actions button { flex: 1; min-height: 38px; font-size: 0.85rem; padding: 0 8px; }
+    .quiz-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(43, 45, 66, 0.08);
+      text-align: center;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .quiz-opt { min-height: 56px; font-size: 1.05rem; }
+    .quiz-opt.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .quiz-opt.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+    nav.bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 20;
+      background: #fff;
+      border-top: 1px solid #ece2d6;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      border: none;
+      background: transparent;
+      border-radius: 14px;
+      font-size: 0.85rem;
+    }
+    .nav-btn.active { background: #fff0f5; color: var(--primary); }
+    .hidden { display: none; }
+    .io-panel {
+      margin-top: 12px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px;
+      border: 1.5px dashed #d8c7b2;
+    }
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <h1>🌈 快樂英文小樂園</h1>
+      <div id="progressText" style="font-weight:700;color:#16697a;">已學會 0 詞</div>
+    </div>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="搜尋英文或中文..." />
+      <select id="speedSelect" aria-label="語速">
+        <option value="0.9">正常語速</option>
+        <option value="0.65">慢速朗讀</option>
+      </select>
+      <button id="toggleImportBtn" type="button">匯入詞庫</button>
+    </div>
+    <div id="importPanel" class="io-panel hidden">
+      <div style="font-size:0.9rem;margin-bottom:6px;">貼上 JSON 陣列（例如：<code>[{"type":"noun","word":"mango","phonics":["man","go"],"zh":"芒果","emoji":"🥭"}]</code>）</div>
+      <textarea id="importJson"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button id="applyImportBtn" class="primary" type="button">合併匯入</button>
+        <button id="resetLearnedBtn" type="button">清除進度</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="learnSection">
+      <div id="cardsGrid" class="grid"></div>
+    </section>
+
+    <section id="quizSection" class="hidden">
+      <div class="quiz-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong id="quizScore">得分：0 / 0</strong>
+          <div style="display:flex;gap:8px;">
+            <button id="speakQuizBtn" type="button">🔊 再聽一次</button>
+            <button id="nextQuizBtn" class="primary" type="button">下一題</button>
+          </div>
+        </div>
+        <div id="quizVisual" class="visual" style="margin-top:14px;height:150px;"></div>
+        <div id="quizPrompt" style="font-size:1.2rem;font-weight:800;margin-top:8px;">請選出正確的英文單詞</div>
+        <div id="quizOptions" class="quiz-options"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="noun" type="button">🍎<span>名詞</span></button>
+    <button class="nav-btn" data-tab="prep" type="button">📦<span>介詞</span></button>
+    <button class="nav-btn" data-tab="verb" type="button">🏃<span>動詞</span></button>
+    <button class="nav-btn" data-tab="quiz" type="button">🎯<span>測驗</span></button>
+  </nav>
+
+  <script>
+    const DEFAULT_WORDS = [
+      { type: "noun", word: "apple", phonics: ["ap", "ple"], zh: "蘋果", emoji: "🍎" },
+      { type: "noun", word: "banana", phonics: ["ba", "na", "na"], zh: "香蕉", emoji: "🍌" },
+      { type: "noun", word: "dog", phonics: ["dog"], zh: "小狗", emoji: "🐶" },
+      { type: "noun", word: "cat", phonics: ["cat"], zh: "小貓", emoji: "🐱" },
+      { type: "noun", word: "book", phonics: ["book"], zh: "書本", emoji: "📘" },
+      { type: "noun", word: "bus", phonics: ["bus"], zh: "巴士", emoji: "🚌" },
+      { type: "prep", word: "in", phonics: ["in"], zh: "在……裡面", prepMode: "in" },
+      { type: "prep", word: "on", phonics: ["on"], zh: "在……上面", prepMode: "on" },
+      { type: "prep", word: "under", phonics: ["un", "der"], zh: "在……下面", prepMode: "under" },
+      { type: "prep", word: "beside", phonics: ["be", "side"], zh: "在……旁邊", prepMode: "beside" },
+      { type: "verb", word: "run", phonics: ["run"], zh: "跑", emoji: "🏃" },
+      { type: "verb", word: "eat", phonics: ["eat"], zh: "吃", emoji: "🍽️" },
+      { type: "verb", word: "sleep", phonics: ["sleep"], zh: "睡覺", emoji: "😴" },
+      { type: "verb", word: "read", phonics: ["read"], zh: "閱讀", emoji: "📖" }
+    ];
+
+    const STORAGE_WORDS = "kids_en_words_v1";
+    const STORAGE_LEARNED = "kids_en_learned_v1";
+
+    let words = JSON.parse(localStorage.getItem(STORAGE_WORDS) || "null") || DEFAULT_WORDS;
+    let learned = new Set(JSON.parse(localStorage.getItem(STORAGE_LEARNED) || "[]"));
+    let currentTab = "noun";
+    let quizAnswer = null;
+    let score = 0, total = 0;
+
+    function prepSvg(mode) {
+      const catPos = {
+        in: { x: 86, y: 66 },
+        on: { x: 86, y: 22 },
+        under: { x: 86, y: 102 },
+        beside: { x: 146, y: 74 }
+      }[mode] || { x: 86, y: 22 };
+      return `<svg viewBox="0 0 200 135" width="165" height="112" aria-label="${mode}">
+        <rect x="58" y="64" width="68" height="48" rx="8" fill="#f4a261" stroke="#8d5524" stroke-width="3"/>
+        <path d="M52 64 L92 46 L132 64" fill="none" stroke="#8d5524" stroke-width="3"/>
+        <circle cx="${catPos.x + 14}" cy="${catPos.y + 10}" r="16" fill="#ffd166" stroke="#2b2d42" stroke-width="2.5"/>
+        <polygon points="${catPos.x + 2},${catPos.y} ${catPos.x + 8},${catPos.y - 12} ${catPos.x + 14},${catPos.y - 3}" fill="#ffd166" stroke="#2b2d42" stroke-width="2"/>
+        <polygon points="${catPos.x + 20},${catPos.y - 3} ${catPos.x + 26},${catPos.y - 12} ${catPos.x + 30},${catPos.y}" fill="#ffd166" stroke="#2b2d42" stroke-width="2"/>
+        <circle cx="${catPos.x + 10}" cy="${catPos.y + 9}" r="2.2" fill="#2b2d42"/>
+        <circle cx="${catPos.x + 19}" cy="${catPos.y + 9}" r="2.2" fill="#2b2d42"/>
+      </svg>`;
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = parseFloat(document.getElementById("speedSelect").value || "0.9");
+      window.speechSynthesis.speak(u);
+    }
+
+    function updateProgress() {
+      document.getElementById("progressText").textContent = `已學會 ${learned.size} / ${words.length} 詞`;
+      localStorage.setItem(STORAGE_LEARNED, JSON.stringify([...learned]));
+    }
+
+    function renderCards() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const list = words.filter(w => w.type === currentTab && (
+        !q || w.word.toLowerCase().includes(q) || w.zh.toLowerCase().includes(q)
+      ));
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = list.map(w => {
+        const isDone = learned.has(w.word);
+        const visual = w.type === "prep" ? prepSvg(w.prepMode || "on") : (w.emoji || "✨");
+        const syls = (w.phonics || [w.word]).map(s => `<span class="syl">${s}</span>`).join("");
+        return `<article class="card ${isDone ? "learned" : ""}">
+          <div class="visual">${visual}</div>
+          <div class="word">${w.word}</div>
+          <div class="phonics">${syls}</div>
+          <div class="zh">${w.zh}</div>
+          <div class="card-actions">
+            <button type="button" onclick="speak('${w.word.replace(/'/g, "\\'")}')">🔊 聽發音</button>
+            <button type="button" onclick="toggleLearned('${w.word.replace(/'/g, "\\'")}')">${isDone ? "✓ 已會" : "標記"}</button>
+          </div>
+        </article>`;
+      }).join("") || `<p style="grid-column:1/-1;text-align:center;color:#6c757d;">找不到符合的單詞</p>`;
+    }
+
+    window.speak = speak;
+    window.toggleLearned = function(word) {
+      if (learned.has(word)) learned.delete(word);
+      else learned.add(word);
+      updateProgress();
+      renderCards();
+    };
+
+    function nextQuiz() {
+      const pool = words.length >= 4 ? words : DEFAULT_WORDS;
+      quizAnswer = pool[Math.floor(Math.random() * pool.length)];
+      const opts = new Set([quizAnswer]);
+      while (opts.size < Math.min(4, pool.length)) {
+        opts.add(pool[Math.floor(Math.random() * pool.length)]);
+      }
+      const choices = [...opts].sort(() => Math.random() - 0.5);
+      document.getElementById("quizVisual").innerHTML =
+        quizAnswer.type === "prep" ? prepSvg(quizAnswer.prepMode || "on") : (quizAnswer.emoji || "✨");
+      document.getElementById("quizPrompt").textContent = `這是哪一個英文？（提示：${quizAnswer.zh}）`;
+      const box = document.getElementById("quizOptions");
+      box.innerHTML = "";
+      choices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-opt";
+        btn.textContent = c.word;
+        btn.onclick = () => {
+          total++;
+          const lock = box.querySelectorAll("button");
+          lock.forEach(b => b.disabled = true);
+          if (c.word === quizAnswer.word) {
+            score++;
+            btn.classList.add("ok");
+            learned.add(quizAnswer.word);
+            updateProgress();
+          } else {
+            btn.classList.add("bad");
+          }
+          document.getElementById("quizScore").textContent = `得分：${score} / ${total}`;
+        };
+        box.appendChild(btn);
+      });
+      speak(quizAnswer.word);
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        if (tab === "quiz") {
+          document.getElementById("learnSection").classList.add("hidden");
+          document.getElementById("quizSection").classList.remove("hidden");
+          nextQuiz();
+        } else {
+          currentTab = tab;
+          document.getElementById("quizSection").classList.add("hidden");
+          document.getElementById("learnSection").classList.remove("hidden");
+          renderCards();
+        }
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderCards);
+    document.getElementById("speakQuizBtn").addEventListener("click", () => quizAnswer && speak(quizAnswer.word));
+    document.getElementById("nextQuizBtn").addEventListener("click", nextQuiz);
+    document.getElementById("toggleImportBtn").addEventListener("click", () => {
+      document.getElementById("importPanel").classList.toggle("hidden");
+    });
+    document.getElementById("applyImportBtn").addEventListener("click", () => {
+      try {
+        const added = JSON.parse(document.getElementById("importJson").value);
+        if (!Array.isArray(added)) throw new Error("格式需為陣列");
+        const map = new Map(words.map(w => [w.word.toLowerCase(), w]));
+        for (const item of added) {
+          if (item && item.word && item.type) map.set(item.word.toLowerCase(), item);
+        }
+        words = [...map.values()];
+        localStorage.setItem(STORAGE_WORDS, JSON.stringify(words));
+        updateProgress();
+        renderCards();
+        alert(`已更新，目前共 ${words.length} 詞`);
+      } catch (e) {
+        alert("JSON 格式有誤：" + e.message);
+      }
+    });
+    document.getElementById("resetLearnedBtn").addEventListener("click", () => {
+      learned.clear();
+      updateProgress();
+      renderCards();
+    });
+
+    updateProgress();
+    renderCards();
+  </script>
+</body>
+</html>
